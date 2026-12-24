@@ -1,0 +1,12 @@
+# Installed packages that are not in any configured repository (AUR or built locally), generated 2026-12-24T16:47:34+00:00.
+helium-browser-bin
+ida-pro
+rtk-bin
+sonora-bin
+teamspeak
+tmux-sessionizer-bin
+vesktop-bin
+vial-appimage
+winbox
+yay-bin
+zen-browser-bin
