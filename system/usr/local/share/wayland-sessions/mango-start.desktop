@@ -1,0 +1,7 @@
+[Desktop Entry]
+Encoding=UTF-8
+Name=Mango (session services)
+DesktopNames=mango;wlroots
+Comment=Mango with the user session services (start-mango)
+Exec=/usr/local/bin/start-mango
+Type=Application

@@ -1,0 +1,12 @@
+#!/bin/sh
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=mango
+export XDG_SESSION_DESKTOP=mango
+export TERMINAL=ghostty
+export PATH="$HOME/.local/bin:$PATH"
+export LIBSEAT_BACKEND=logind
+# This machine has a single Intel GPU; nothing to pick.
+# Use the one session bus supervised by userspawn/dinit, not a second bus.
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+dinitctl start dbus || exit 1
+exec mango

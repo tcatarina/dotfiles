@@ -1,0 +1,51 @@
+# Administrator-controlled defaults for Noctalia Greeter.
+# Appearance mirrors Noctalia Shell: wallpaper ~/Pictures/Wallpapers/nixos-wallpaper.png,
+# Adwaita Sans, pure-black surfaces, teal + cream-yellow from the wallpaper.
+
+[user]
+default = "thiago"
+
+[session]
+default = "Mango (session services)"
+
+[appearance]
+scheme = "Synced"
+theme_mode = "dark"
+font_family = "Adwaita Sans"
+corner_radius_scale = 1.0
+power_buttons_position = "bottom-right"
+scheme_selector_position = "top-right"
+
+[appearance.palette]
+primary = "#2dcccc"
+on_primary = "#060e0f"
+secondary = "#d6d660"
+on_secondary = "#111207"
+tertiary = "#d676d6"
+on_tertiary = "#140913"
+error = "#e63a2e"
+on_error = "#0f0806"
+surface = "#000000"
+on_surface = "#d3f0f0"
+surface_variant = "#181d1f"
+on_surface_variant = "#9ab3b8"
+outline = "#49595c"
+shadow = "#000000"
+hover = "#43e0e0"
+on_hover = "#060e0f"
+
+[appearance.wallpaper]
+path = "/var/lib/noctalia-greeter/wallpaper.png"
+fill_mode = "crop"
+blur = 0.0
+tint = 0.0
+
+[clock]
+enabled = true
+position = "above-panel"
+time_format = "{:%H:%M}"
+date_format = "%A, %x"
+
+[keyboard]
+layout = "us"
+variant = "intl"

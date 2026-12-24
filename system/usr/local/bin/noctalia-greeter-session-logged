@@ -1,0 +1,4 @@
+#!/bin/sh
+# Noctalia greeter session with file logging (no syslog daemon on this machine).
+export NOCTALIA_GREETER_LOG="${NOCTALIA_GREETER_LOG:-/var/log/noctalia-greeter.log}"
+exec /usr/bin/noctalia-greeter-session "$@"
