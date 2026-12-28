@@ -1,0 +1,6 @@
+# Stop charging the battery at 80%.
+# The embedded controller forgets this on some events (e.g. unplugging the
+# charger), so re-apply it at boot and whenever a power source reports a change.
+# The logic lives in the script: eudev reads "$" in a rule as its own
+# substitution syntax, so a shell $(...) here is rejected as an invalid value.
+ACTION=="add|change", SUBSYSTEM=="power_supply", RUN+="/usr/local/bin/battery-charge-threshold"

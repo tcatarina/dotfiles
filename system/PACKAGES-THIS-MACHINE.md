@@ -32,6 +32,11 @@ The full, current lists are in `packages/`: `pacman-explicit.txt` (install with
 | `usr/local/bin/noctalia-greeter-session-logged` | same path | Greeter session wrapper that logs to a file, since there is no syslog daemon. |
 | `etc/default/grub` | `/etc/default/grub` | Theme, gfxterm output, and `GRUB_DISABLE_BOOTNEXT=true` so the firmware's own boot options stay out of the menu. |
 | `usr/local/bin/grub-theme-patches` | same path | Re-applies the theme's two icon patches to `/etc/grub.d/` and regenerates `grub.cfg`. Run after a GRUB package upgrade. |
+| `etc/udev/rules.d/59-vial.rules` | `/etc/udev/rules.d/` | Gives your user access to keyboards with Vial firmware, so the Vial app can configure them. Official rule from get.vial.today. Typing does not depend on it. |
+| `etc/udev/rules.d/70-yubikey-ccid.rules`, `70-yubikey-user.rules` | `/etc/udev/rules.d/` | Access to the YubiKey for GnuPG (USB) and for FIDO/WebAuthn (hidraw). |
+| `etc/udev/rules.d/99-usb-serial.rules` | `/etc/udev/rules.d/` | `ttyUSB*` devices readable by group `uucp`. |
+| `etc/udev/rules.d/60-battery-charge-threshold.rules` | `/etc/udev/rules.d/` | Calls `battery-charge-threshold` at boot and on power events. See "Battery charge limit". |
+| `usr/local/bin/battery-charge-threshold` | same path | Writes the 80% charge limit if it is missing. See "Battery charge limit". |
 | `etc/greetd/config.toml` | `/etc/greetd/` | Runs the greeter. |
 | `etc/pam.d/greetd` | `/etc/pam.d/` | Keyring unlock at login plus the elogind session line the greeter needs. |
 | `etc/elogind/logind.conf.d/10-lid.conf` | `/etc/elogind/logind.conf.d/` | Closing the lid does nothing, on battery, AC and docked. |
@@ -89,3 +94,24 @@ It re-applies both patches (idempotent) and regenerates `grub.cfg`.
 
 Delete the `GRUB_THEME` and `GRUB_TERMINAL_OUTPUT` lines from `/etc/default/grub`
 and run `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
+
+## Battery charge limit
+
+The battery stops charging at **80%** (`/sys/class/power_supply/BAT0/charge_control_end_threshold`).
+The BIOS of this model has no setting for it; it is a register in the embedded controller,
+set from the OS.
+
+The controller forgets the value on some events (for example when the charger is unplugged),
+so it is re-applied by a udev rule: at boot (udev replays an "add" event for every device) and
+whenever a power source reports a change. The rule calls `/usr/local/bin/battery-charge-threshold`,
+which writes only if the value differs.
+
+The logic is in a script on purpose: eudev reads `$` in a rule as its own substitution syntax,
+so a shell `$(...)` inside `RUN+=` is rejected as an invalid value.
+
+Above the limit the battery shows "Not charging". That is the feature working.
+
+To change the limit, edit `LIMIT` in the script and `80` in the rule's comment, then run
+`sudo udevadm trigger --action=change --subsystem-match=power_supply`.
+To remove the limit: delete the rule and the script, run
+`echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold`.

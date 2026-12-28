@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stop charging the battery at 80%.
+# Called by /etc/udev/rules.d/60-battery-charge-threshold.rules, because the
+# embedded controller forgets the threshold on some events (for example when the
+# charger is unplugged). Writes only when the value differs, so it cannot loop.
+LIMIT=80
+F=/sys/class/power_supply/BAT0/charge_control_end_threshold
+[ -w "$F" ] && [ "$(cat "$F")" != "$LIMIT" ] && echo "$LIMIT" > "$F"
+exit 0

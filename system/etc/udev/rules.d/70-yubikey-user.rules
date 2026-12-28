@@ -1,0 +1,2 @@
+# FIDO/U2F hidraw access for local active logind sessions.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1050", TAG+="uaccess"

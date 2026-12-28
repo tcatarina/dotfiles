@@ -1,0 +1,2 @@
+# GnuPG native CCID access for the configured laptop user.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1050", OWNER="thiago", TAG+="uaccess"
