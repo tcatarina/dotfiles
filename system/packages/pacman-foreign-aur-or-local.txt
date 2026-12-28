@@ -1,4 +1,5 @@
-# Installed packages that are not in any configured repository (AUR or built locally), generated 2026-12-24T16:47:34+00:00.
+# Installed packages that are not in any configured repository (AUR or built locally), generated 2026-12-28T13:32:05+00:00.
+grub-theme-minegrub-world-selection-git
 helium-browser-bin
 ida-pro
 rtk-bin

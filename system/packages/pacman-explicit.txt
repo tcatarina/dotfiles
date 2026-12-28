@@ -1,4 +1,4 @@
-# Packages explicitly installed on leviathan (ThinkPad T14s Gen 3), generated 2026-12-24T16:47:34+00:00 with: pacman -Qe
+# Packages explicitly installed on leviathan (ThinkPad T14s Gen 3), generated 2026-12-28T13:32:05+00:00 with: pacman -Qe
 # One name per line. Install with: sudo pacman -S --needed - < pacman-explicit.txt
 # Names pacman cannot find are the AUR/local packages listed in pacman-foreign-aur-or-local.txt (install those with yay).
 # See ../PACKAGES-THIS-MACHINE.md for what differs from the 2026-12-20 backup's list.
@@ -31,6 +31,7 @@ efibootmgr
 elixir
 elogind-dinit
 erlang-headless
+ethtool
 eza
 fastfetch
 fd
@@ -45,13 +46,14 @@ git
 github-cli
 gnome-keyring
 go
-go-tools
 gofumpt
 golangci-lint
 gopls
+go-tools
 greetd-dinit
 greetd-tuigreet
 grub
+grub-theme-minegrub-world-selection-git
 gvfs
 helium-browser-bin
 ida-pro
@@ -76,6 +78,7 @@ mesa-utils
 minicom
 nano
 neovim
+net-tools
 networkmanager-dinit
 noctalia
 noctalia-greeter

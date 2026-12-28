@@ -1,0 +1,10 @@
+#!/bin/sh
+# Re-apply the two icon patches of the minegrub-world-selection theme to GRUB's
+# config scripts. A GRUB package upgrade replaces /etc/grub.d/*, which drops them:
+# the "Advanced options" and "UEFI Firmware Settings" entries then lose their icons.
+# The two sed lines are the ones from the theme's install_theme.sh, and are idempotent.
+# Regenerates grub.cfg afterwards. Run as root: sudo grub-theme-patches
+set -e
+sed --in-place -E '/--class uefi/!s#(menuentry '\''\$LABEL'\'')(.*)$#\1 --class uefi \2#' /etc/grub.d/30_uefi-firmware
+sed --in-place -E '/--class submenu/!s#(gettext_printf "Advanced options for %s" "\$\{OS\}" \| grub_quote\)'\'' )\s*(.*)$#\1 --class submenu \2#' /etc/grub.d/10_linux
+grub-mkconfig -o /boot/grub/grub.cfg

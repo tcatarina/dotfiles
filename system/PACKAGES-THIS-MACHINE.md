@@ -14,6 +14,7 @@ The full, current lists are in `packages/`: `pacman-explicit.txt` (install with
 | `sof-firmware` | Intel "Alder Lake P" audio needs Sound Open Firmware. Without it there is no sound card at all, only PipeWire's Dummy Output. |
 | `bluez-utils` | `bluetoothctl`. `bluez` (the daemon) was installed but not the CLI tools. |
 | `noctalia-greeter` | Login screen, from Arch `extra`. Replaces `greetd-tuigreet` (which stays installed as a fallback). |
+| `grub-theme-minegrub-world-selection-git` | Boot menu theme (AUR). Installs `/boot/grub/themes/minegrub-world-selection/`. |
 
 ## Removed from the old list
 
@@ -29,6 +30,8 @@ The full, current lists are in `packages/`: `pacman-explicit.txt` (install with
 | `var/lib/noctalia-greeter/greeter.toml` | `/var/lib/noctalia-greeter/` | Owner `greeter:greeter`, mode 0640. Only user, session, clock and keyboard. Appearance is deliberately absent: it is managed by Noctalia Shell's **Sync Now**, which writes `sync.toml`. Anything appearance-related in this file would override the sync. |
 | `usr/local/share/wayland-sessions/mango-start.desktop` | same path | Registers "Mango (session services)" for display managers, running `start-mango`. The stock `mango.desktop` runs the compositor alone, with no session bus and no user services (no sound). |
 | `usr/local/bin/noctalia-greeter-session-logged` | same path | Greeter session wrapper that logs to a file, since there is no syslog daemon. |
+| `etc/default/grub` | `/etc/default/grub` | Theme, gfxterm output, and `GRUB_DISABLE_BOOTNEXT=true` so the firmware's own boot options stay out of the menu. |
+| `usr/local/bin/grub-theme-patches` | same path | Re-applies the theme's two icon patches to `/etc/grub.d/` and regenerates `grub.cfg`. Run after a GRUB package upgrade. |
 | `etc/greetd/config.toml` | `/etc/greetd/` | Runs the greeter. |
 | `etc/pam.d/greetd` | `/etc/pam.d/` | Keyring unlock at login plus the elogind session line the greeter needs. |
 | `etc/elogind/logind.conf.d/10-lid.conf` | `/etc/elogind/logind.conf.d/` | Closing the lid does nothing, on battery, AC and docked. |
@@ -48,3 +51,41 @@ The full, current lists are in `packages/`: `pacman-explicit.txt` (install with
 sudo cp /etc/greetd/config.toml.before-noctalia-greeter /etc/greetd/config.toml
 sudo dinitctl restart greetd
 ```
+
+## Boot menu (GRUB)
+
+Theme: [minegrub-world-sel-theme](https://github.com/Lxtharia/minegrub-world-sel-theme),
+installed from the AUR as `grub-theme-minegrub-world-selection-git`.
+
+The menu has three entries: **Artix Linux**, **Advanced options for Artix Linux**
+and **UEFI Firmware Settings**. Each shows its own icon. The theme folder
+contains an icon for Artix, and icons for the submenu and UEFI entries that the
+two patches below enable.
+
+`GRUB_DISABLE_BOOTNEXT=true` removes the seven entries GRUB otherwise lists from
+this Lenovo's firmware ("ON-PREMISE", "Other CD", "IDER BOOT CDROM", "ATA HDD",
+...). None of them are useful.
+
+Background: the stock `background.png` is 1920x1080 (16:9) and this screen is
+1920x1200 (16:10). It was replaced with the theme's own
+`assets/background-scaled/background-2560x1600.png` (same 16:10 shape), as the
+theme's README suggests. A package upgrade puts the stock 16:9 file back; to
+redo it: `sudo curl -o /boot/grub/themes/minegrub-world-selection/background.png
+https://raw.githubusercontent.com/Lxtharia/minegrub-world-sel-theme/main/assets/background-scaled/background-2560x1600.png`
+
+### After a GRUB package upgrade
+
+`pacman -Syu` replacing `grub` overwrites `/etc/grub.d/10_linux` and
+`/etc/grub.d/30_uefi-firmware`. The two patched lines are lost, and those two
+entries show the generic icon instead of theirs. Fix with:
+
+```
+sudo grub-theme-patches
+```
+
+It re-applies both patches (idempotent) and regenerates `grub.cfg`.
+
+### Without the theme
+
+Delete the `GRUB_THEME` and `GRUB_TERMINAL_OUTPUT` lines from `/etc/default/grub`
+and run `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
