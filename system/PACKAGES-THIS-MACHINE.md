@@ -37,6 +37,7 @@ The full, current lists are in `packages/`: `pacman-explicit.txt` (install with
 | `etc/udev/rules.d/99-usb-serial.rules` | `/etc/udev/rules.d/` | `ttyUSB*` devices readable by group `uucp`. |
 | `etc/udev/rules.d/60-battery-charge-threshold.rules` | `/etc/udev/rules.d/` | Calls `battery-charge-threshold` at boot and on power events. See "Battery charge limit". |
 | `usr/local/bin/battery-charge-threshold` | same path | Writes the 80% charge limit if it is missing. See "Battery charge limit". |
+| `etc/localtime` | `/etc/localtime` | Symlink to the zone file. **Without it the whole system runs on UTC**: terminals, logs, file times and browsers show the time three hours ahead, and only Noctalia looks right because it has its own timezone setting. Restore with `cp -a` (it is a symlink). |
 | `etc/greetd/config.toml` | `/etc/greetd/` | Runs the greeter. |
 | `etc/pam.d/greetd` | `/etc/pam.d/` | Keyring unlock at login plus the elogind session line the greeter needs. |
 | `etc/elogind/logind.conf.d/10-lid.conf` | `/etc/elogind/logind.conf.d/` | Closing the lid does nothing, on battery, AC and docked. |
