@@ -1,0 +1,33 @@
+#!/bin/sh
+# pinentry for gpg-agent (set with pinentry-program in ~/.gnupg/gpg-agent.conf).
+# Answers the request for the YubiKey's user PIN from ~/.gnupg/card-pin, so that
+# commits, pushes and pulls never show a PIN dialog. That request is recognised
+# by the prompt "PIN" together with a description starting "Please unlock the card",
+# which is how gpg-agent 2.4 asks for a card's user PIN (English; any other text
+# falls through to the real dialog). Anything else (Admin PIN,
+# PUK, new PIN, a key passphrase) is passed on to the real pinentry.
+REAL=${PINENTRY_REAL:-/usr/bin/pinentry-gnome3}
+PINFILE="$HOME/.gnupg/card-pin"
+PROMPT=''; DESC=''; BUF=''; ACKED=0; NL='
+'
+printf 'OK Your orders please\n'   # a pinentry speaks first; the agent waits for this greeting
+ok() { printf 'OK\n'; ACKED=$((ACKED + 1)); }
+keep() { BUF="$BUF$1$NL"; ok; }
+while IFS= read -r line; do
+  case "$line" in
+    GETPIN|GET_PASSPHRASE*)
+      if [ "$PROMPT" = "PIN" ] && [ -n "$DESC" ] && [ "${DESC#Please unlock the card}" != "$DESC" ] \
+         && PIN=$(cat "$PINFILE" 2>/dev/null) && [ -n "$PIN" ]
+      then printf 'D %s\n' "$PIN"; ok
+      # not the card PIN, or no PIN stored: the real pinentry takes over. It is fed
+      # the commands already answered here, so its answers to those are dropped.
+      else { printf '%s' "$BUF"; printf '%s\n' "$line"; cat; } | "$REAL" | sed "1,$((ACKED + 1))d"; exit 0   # +1: the real pinentry's own greeting
+      fi ;;
+    SETPROMPT*) PROMPT="${line#SETPROMPT }"; keep "$line" ;;
+    SETDESC*)  DESC="${line#SETDESC }";  keep "$line" ;;
+    GETINFO*)  case "$line" in *version*) printf 'D 1.3.3\n' ;; *) printf 'D \n' ;; esac; ok; ACKED=$((ACKED + 1)) ;;
+    BYE) ok; exit 0 ;;
+    *) keep "$line" ;;   # answered here, so it must also be forwarded: the count stays equal
+  esac
+done
+exit 0

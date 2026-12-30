@@ -1,0 +1,5 @@
+#!/bin/sh
+# Started by Mango once per desktop session (exec_once in ~/.config/mango/config.conf).
+export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
+gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1
+dbus-update-activation-environment SSH_AUTH_SOCK >/dev/null 2>&1

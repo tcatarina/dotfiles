@@ -116,3 +116,30 @@ To change the limit, edit `LIMIT` in the script and `80` in the rule's comment, 
 `sudo udevadm trigger --action=change --subsystem-match=power_supply`.
 To remove the limit: delete the rule and the script, run
 `echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold`.
+
+## YubiKey PIN without a dialog
+
+Commits sign with one key on the YubiKey, pushes and pulls authenticate with another,
+and gpg-agent caches a PIN **per key** and only for a limited time, so it used to ask
+for the PIN twice per boot and again after every idle period.
+
+Now there is no PIN dialog at all:
+
+| File (repo) | Lives at | Role |
+|---|---|---|
+| `home/.gnupg/gpg-agent.conf` | `~/.gnupg/gpg-agent.conf` | Uses `pinentry-yubikey` as its prompt program; keeps a PIN until reboot. |
+| `home/.local/bin/pinentry-yubikey` | `~/.local/bin/pinentry-yubikey` | Answers gpg-agent's request for the card's user PIN from `~/.gnupg/card-pin`. Any other prompt (Admin PIN, PUK, new PIN, a key passphrase) goes on to `pinentry-gnome3`. |
+| `home/.local/bin/gpg-session-init` | same path | Session hook started by Mango: sets `SSH_AUTH_SOCK` for gpg-agent's ssh support. |
+| `~/.gnupg/card-pin` | **not in the repo** | The PIN, mode 600. Create it yourself: `read -rs PIN; printf %s "$PIN" > ~/.gnupg/card-pin; chmod 600 ~/.gnupg/card-pin` |
+
+The request for the card's user PIN is recognised by the prompt `PIN` together with a
+description starting `Please unlock the card`, which is what gpg-agent 2.4 sends. If the
+agent's language is not English the text differs, and the request falls through to the
+real dialog (safe, just a dialog).
+
+A one-dialog-at-login design that stores nothing was tried and does not work: the agent
+accepts a handed-over PIN (`PRESET_PASSPHRASE`) but does not use it for card keys.
+
+If a test of this ever hangs: an agent that is waiting on a prompt ignores
+`gpgconf --kill`. Kill it by process name (`pkill -9 -x -u thiago gpg-agent`) before
+trying again.
