@@ -156,3 +156,9 @@ it after starting Avahi. Without this the other machine never sees this one.
 On Mango it picks the `wlroots` emulation backend and `layer-shell` capture by itself; the warning
 about the input-capture portal being unavailable is expected. Pairs are stored as fingerprints
 under `[authorized_fingerprints]` in `~/.config/lan-mouse/config.toml`.
+
+**Version:** Arch's `extra` still ships 0.11.0, so this machine runs a local build of the
+v0.12.0 release (`lan-mouse 0.12.0-1`), made with Arch's own recipe pinned to that tag:
+`local-packages/lan-mouse-0.12.0/PKGBUILD`. Build with `makepkg -s --nocheck` and
+`sudo pacman -U lan-mouse-0.12.0-*.pkg.tar.zst` (needs `rust`). Until Arch ships 0.12.0 or
+later, `pacman -Qm` lists lan-mouse as a foreign package; then `yay -Syu` takes it over.
