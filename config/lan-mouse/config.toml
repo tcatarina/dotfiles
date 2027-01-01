@@ -1,0 +1,3 @@
+emulation_backend = "uinput"
+[authorized_fingerprints]
+"01:00:1e:13:4b:cb:4d:f3:e1:f8:cb:55:8b:04:0e:bf:1a:d2:e8:8d:3d:dd:92:fe:1e:0c:32:15:06:e1:1a:31" = "bazzite"

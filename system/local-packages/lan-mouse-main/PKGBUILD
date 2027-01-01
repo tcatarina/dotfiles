@@ -1,0 +1,54 @@
+# Maintainer: Orhun Parmaksız <orhun@archlinux.org>
+# Contributor: CupricReki
+# Contributor: feschber
+
+pkgname=lan-mouse
+pkgver=0.12.0.r55.gdf48bce
+_commit=df48bcecf95763f40e20892b29caecaf9db1a20c
+pkgrel=1
+pkgdesc="Software KVM Switch / mouse & keyboard sharing software for Local Area Networks"
+arch=('x86_64')
+url="https://github.com/feschber/lan-mouse"
+license=("GPL-3.0-only")
+depends=(
+  'libadwaita'
+  'gtk4'
+  'libx11'
+  'libxtst'
+  'glib2'
+  'libgcc'
+  'hicolor-icon-theme'
+)
+optdepends=('firewalld: for the provided firewalld service definition')
+makedepends=('cargo' 'desktop-file-utils' 'git')
+source=("$pkgname-$pkgver::git+$url.git#commit=$_commit")
+sha256sums=('e8c0e15ad5523b6762b2e80fe9283e69cdd0629aa529503a622cb7eb170de6fc')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  desktop-file-install -m 644 --dir "$pkgdir/usr/share/applications/" "de.feschber.LanMouse.desktop"
+
+  install -Dm0644 -t "$pkgdir/usr/share/icons/hicolor/scalable/apps" "$pkgname-gtk/resources/de.feschber.LanMouse.svg"
+  install -Dm0755 -t "$pkgdir/usr/bin/" "target/release/$pkgname"
+  install -Dm0644 -t "$pkgdir/usr/lib/systemd/user/" "service/$pkgname.service"
+  install -Dm0644 -t "$pkgdir/usr/lib/firewalld/services/" "firewall/$pkgname.xml"
+}
+
+# vim: ts=2 sw=2 et:

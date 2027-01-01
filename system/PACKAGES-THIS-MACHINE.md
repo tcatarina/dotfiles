@@ -38,6 +38,7 @@ The full, current lists are in `packages/`: `pacman-explicit.txt` (install with
 | `etc/udev/rules.d/70-yubikey-ccid.rules`, `70-yubikey-user.rules` | `/etc/udev/rules.d/` | Access to the YubiKey for GnuPG (USB) and for FIDO/WebAuthn (hidraw). |
 | `etc/udev/rules.d/99-usb-serial.rules` | `/etc/udev/rules.d/` | `ttyUSB*` devices readable by group `uucp`. |
 | `etc/udev/rules.d/60-battery-charge-threshold.rules` | `/etc/udev/rules.d/` | Calls `battery-charge-threshold` at boot and on power events. See "Battery charge limit". |
+| `etc/udev/rules.d/60-lan-mouse-uinput.rules` | `/etc/udev/rules.d/` | Gives the logged-in user access to `/dev/uinput`, which lan-mouse's `uinput` backend needs. Upstream's own rule. |
 | `usr/local/bin/battery-charge-threshold` | same path | Writes the 80% charge limit if it is missing. See "Battery charge limit". |
 | `etc/localtime` | `/etc/localtime` | Symlink to the zone file. **Without it the whole system runs on UTC**: terminals, logs, file times and browsers show the time three hours ahead, and only Noctalia looks right because it has its own timezone setting. Restore with `cp -a` (it is a symlink). |
 | `etc/greetd/config.toml` | `/etc/greetd/` | Runs the greeter. |
@@ -157,8 +158,24 @@ On Mango it picks the `wlroots` emulation backend and `layer-shell` capture by i
 about the input-capture portal being unavailable is expected. Pairs are stored as fingerprints
 under `[authorized_fingerprints]` in `~/.config/lan-mouse/config.toml`.
 
-**Version:** Arch's `extra` still ships 0.11.0, so this machine runs a local build of the
-v0.12.0 release (`lan-mouse 0.12.0-1`), made with Arch's own recipe pinned to that tag:
-`local-packages/lan-mouse-0.12.0/PKGBUILD`. Build with `makepkg -s --nocheck` and
-`sudo pacman -U lan-mouse-0.12.0-*.pkg.tar.zst` (needs `rust`). Until Arch ships 0.12.0 or
-later, `pacman -Qm` lists lan-mouse as a foreign package; then `yay -Syu` takes it over.
+**Version and input backend:** Arch's `extra` ships 0.11.0, and even upstream's v0.12.0
+release lacks the backend this machine needs. Symptom: when controlled from the desktop,
+plain keys reached the laptop but **Super+anything never triggered Mango's own bindings**,
+because keys sent through the wlroots virtual-keyboard path don't reach compositor bindings
+(upstream PR #577 describes it). The fix is the `uinput` emulation backend, which creates a
+kernel-level virtual keyboard that Mango treats like real hardware. It exists only on
+upstream's `main`.
+
+So this machine runs a local build of `main`: `lan-mouse 0.12.0.r55.gdf48bce-1`, 55 commits
+after v0.12.0, made with Arch's own package recipe pinned to that commit
+(`local-packages/lan-mouse-main/PKGBUILD`). Build with `makepkg -s --nocheck` and
+`sudo pacman -U lan-mouse-*.pkg.tar.zst` (needs `rust`). `local-packages/lan-mouse-0.12.0/`
+is the plain v0.12.0 recipe, kept for a rollback. Once Arch ships a release that includes the
+uinput backend, `yay -Syu` takes over.
+
+The backend is chosen in `~/.config/lan-mouse/config.toml` (top-level
+`emulation_backend = "uinput"`; a top-level key has to sit above the first `[section]`).
+It needs write access to `/dev/uinput`, granted to the logged-in user by
+`etc/udev/rules.d/60-lan-mouse-uinput.rules` (upstream's own rule). The virtual device is
+created the first time a client connects, so nothing shows up until the mouse is moved
+onto this machine. Until a newer release exists, `pacman -Qm` lists lan-mouse as foreign.

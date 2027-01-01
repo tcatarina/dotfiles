@@ -1,4 +1,4 @@
-# Packages explicitly installed on leviathan (ThinkPad T14s Gen 3), generated 2027-01-01T13:42:17-03:00 with: pacman -Qe
+# Packages explicitly installed on leviathan (ThinkPad T14s Gen 3), generated 2027-01-01T14:42:50-03:00 with: pacman -Qe
 # One name per line. Install with: sudo pacman -S --needed - < pacman-explicit.txt
 # Names pacman cannot find are the AUR/local packages listed in pacman-foreign-aur-or-local.txt (install those with yay).
 # See ../PACKAGES-THIS-MACHINE.md for what differs from the 2026-12-20 backup's list.
