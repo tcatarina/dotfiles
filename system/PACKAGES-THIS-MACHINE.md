@@ -158,24 +158,21 @@ On Mango it picks the `wlroots` emulation backend and `layer-shell` capture by i
 about the input-capture portal being unavailable is expected. Pairs are stored as fingerprints
 under `[authorized_fingerprints]` in `~/.config/lan-mouse/config.toml`.
 
-**Version and input backend:** Arch's `extra` ships 0.11.0, and even upstream's v0.12.0
-release lacks the backend this machine needs. Symptom: when controlled from the desktop,
-plain keys reached the laptop but **Super+anything never triggered Mango's own bindings**,
-because keys sent through the wlroots virtual-keyboard path don't reach compositor bindings
-(upstream PR #577 describes it). The fix is the `uinput` emulation backend, which creates a
-kernel-level virtual keyboard that Mango treats like real hardware. It exists only on
-upstream's `main`.
+**Version and input backend:** Arch's `extra` ships 0.11.0. This machine runs a local build of
+upstream `main`: `lan-mouse 0.12.0.r55.gdf48bce-1`, 55 commits after v0.12.0, made with Arch's
+own package recipe pinned to that commit (`local-packages/lan-mouse-main/PKGBUILD`; build with
+`makepkg -s --nocheck` and `sudo pacman -U lan-mouse-*.pkg.tar.zst`, needs `rust`). The plain
+v0.12.0 recipe is kept in `local-packages/lan-mouse-0.12.0/`. Once Arch ships a release that
+includes the uinput backend, `yay -Syu` takes over.
 
-So this machine runs a local build of `main`: `lan-mouse 0.12.0.r55.gdf48bce-1`, 55 commits
-after v0.12.0, made with Arch's own package recipe pinned to that commit
-(`local-packages/lan-mouse-main/PKGBUILD`). Build with `makepkg -s --nocheck` and
-`sudo pacman -U lan-mouse-*.pkg.tar.zst` (needs `rust`). `local-packages/lan-mouse-0.12.0/`
-is the plain v0.12.0 recipe, kept for a rollback. Once Arch ships a release that includes the
-uinput backend, `yay -Syu` takes over.
+The backend is `emulation_backend = "uinput"` in `~/.config/lan-mouse/config.toml` (a top-level
+key, so it sits above the first `[section]`). It needs write access to `/dev/uinput`, granted to
+the logged-in user by `etc/udev/rules.d/60-lan-mouse-uinput.rules` (upstream's own rule).
 
-The backend is chosen in `~/.config/lan-mouse/config.toml` (top-level
-`emulation_backend = "uinput"`; a top-level key has to sit above the first `[section]`).
-It needs write access to `/dev/uinput`, granted to the logged-in user by
-`etc/udev/rules.d/60-lan-mouse-uinput.rules` (upstream's own rule). The virtual device is
-created the first time a client connects, so nothing shows up until the mouse is moved
+What works when the desktop (bazzite, KDE Plasma) controls this laptop: plain keys, Ctrl and
+Alt. **Super does not work and cannot be fixed from this side:** Plasma keeps the Meta key for
+its application launcher and never sends it to lan-mouse, and pressing it also drops the capture
+for a moment. Verified by recording the laptop's virtual keyboard: Alt and Ctrl arrive, Super
+never does. Freeing Meta on the desktop (launcher on Alt+F1 only) was tried and reverted.
+Until a newer release exists, `pacman -Qm` lists lan-mouse as a foreign package.
 onto this machine. Until a newer release exists, `pacman -Qm` lists lan-mouse as foreign.
