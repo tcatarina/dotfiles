@@ -1,4 +1,4 @@
-# Packages explicitly installed on leviathan (ThinkPad T14s Gen 3), generated 2026-12-28T13:32:05+00:00 with: pacman -Qe
+# Packages explicitly installed on leviathan (ThinkPad T14s Gen 3), generated 2027-01-01T13:16:07-03:00 with: pacman -Qe
 # One name per line. Install with: sudo pacman -S --needed - < pacman-explicit.txt
 # Names pacman cannot find are the AUR/local packages listed in pacman-foreign-aur-or-local.txt (install those with yay).
 # See ../PACKAGES-THIS-MACHINE.md for what differs from the 2026-12-20 backup's list.
@@ -6,6 +6,7 @@
 7zip
 android-tools
 artix-archlinux-support
+avahi-dinit
 base
 base-devel
 bat
@@ -24,6 +25,8 @@ dbus-glib
 delve
 dinit
 diskus
+docker
+docker-compose
 dosfstools
 dotnet-runtime-8.0
 dust
@@ -62,6 +65,7 @@ intel-media-driver
 intel-ucode
 jq
 kitty
+lan-mouse
 lazygit
 lib32-mesa
 lib32-vulkan-intel
@@ -140,12 +144,14 @@ wine
 wireguard-tools
 wireplumber-dinit
 wl-clipboard
+wlr-randr
 xcb-util-image
 xdg-desktop-portal
 xdg-desktop-portal-gtk
 xdg-desktop-portal-wlr
 xdg-utils
 xfsprogs
+xorg-server-xvfb
 xorg-xwayland
 yay-bin
 yubikey-manager

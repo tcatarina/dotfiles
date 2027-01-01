@@ -15,6 +15,8 @@ The full, current lists are in `packages/`: `pacman-explicit.txt` (install with
 | `bluez-utils` | `bluetoothctl`. `bluez` (the daemon) was installed but not the CLI tools. |
 | `noctalia-greeter` | Login screen, from Arch `extra`. Replaces `greetd-tuigreet` (which stays installed as a fallback). |
 | `grub-theme-minegrub-world-selection-git` | Boot menu theme (AUR). Installs `/boot/grub/themes/minegrub-world-selection/`. |
+| `avahi-dinit` | The dinit service for Avahi (mDNS discovery). **lan-mouse needs it**: without it the machine neither announces itself nor sees other lan-mouse instances. Enabled at boot. |
+| `wlr-randr` | Reads and sets monitor modes from the command line. Used to check the 144 Hz setting of the AOC monitor. |
 
 ## Removed from the old list
 
@@ -143,3 +145,14 @@ accepts a handed-over PIN (`PRESET_PASSPHRASE`) but does not use it for card key
 If a test of this ever hangs: an agent that is waiting on a prompt ignores
 `gpgconf --kill`. Kill it by process name (`pkill -9 -x -u thiago gpg-agent`) before
 trying again.
+
+## lan-mouse (software KVM)
+
+`lan-mouse` discovers other machines with mDNS, which on Artix needs the Avahi service from the
+separate `avahi-dinit` package, enabled and started (`dinitctl enable avahi-daemon`,
+`dinitctl start avahi-daemon`). lan-mouse only registers with Avahi when it starts, so restart
+it after starting Avahi. Without this the other machine never sees this one.
+
+On Mango it picks the `wlroots` emulation backend and `layer-shell` capture by itself; the warning
+about the input-capture portal being unavailable is expected. Pairs are stored as fingerprints
+under `[authorized_fingerprints]` in `~/.config/lan-mouse/config.toml`.
